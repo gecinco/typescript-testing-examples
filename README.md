@@ -1,133 +1,36 @@
-# TypeScript Testing Showcase
+# Testing order and user workflows with TypeScript and Vitest
 
-Project demonstrating comprehensive testing strategies in TypeScript: unit tests, integration tests, E2E, performance, and more.
+Can a shipped order be cancelled? Does cancelling a pending order restore stock? What happens when two users try to register the same email? These tests use business rules to show where unit tests add value.
 
-Why this project? I noticed that most portfolio projects don't have tests. I decided to create a dedicated showcase to demonstrate that I know how to write quality tests and understand the testing pyramid.
+## Start with a test
 
-## Current Coverage
+| Example | What it covers |
+| --- | --- |
+| [Order service](tests/unit/services/order.service.spec.ts) | Stock checks, totals, cancellation and allowed status transitions |
+| [User service](tests/unit/services/user.service.spec.ts) | Validation, duplicate emails, credentials and returned user fields |
+| [Validators](tests/unit/utils/validators.spec.ts) and [formatters](tests/unit/utils/formatters.spec.ts) | Smaller functions and edge cases |
+| [Order](tests/factories/order.factory.ts) and [user](tests/factories/user.factory.ts) factories | Reusable test data |
 
-```
-=============================== Coverage summary ===============================
-Statements   : 87.5% ( 350/400 )
-Branches     : 82.3% ( 120/145 )
-Functions    : 91.2% ( 85/93 )
-Lines        : 88.1% ( 340/386 )
-================================================================================
-```
+## Run the checked-in tests
 
-## Types of Tests Implemented
+From the repository root with Node.js and npm installed, run one spec first, then the suite.
 
-### 1. Unit Tests
-Test functions in isolation, mocking dependencies.
-```
-tests/unit/
-├── services/
-│   ├── user.service.spec.ts
-│   └── order.service.spec.ts
-├── utils/
-│   ├── validators.spec.ts
-│   └── formatters.spec.ts
-└── helpers/
-```
-
-### 2. Integration Tests
-Test integration between modules (e.g., Service + Repository).
-```
-tests/integration/
-├── user.integration.spec.ts
-├── order.integration.spec.ts
-└── payment.integration.spec.ts
-```
-
-### 3. E2E Tests (End-to-End)
-Test complete API flows.
-```
-tests/e2e/
-├── auth.e2e.spec.ts
-├── user.e2e.spec.ts
-└── order.e2e.spec.ts
-```
-
-### 4. Performance Tests
-Check response time and throughput.
-```
-tests/performance/
-└── api.perf.spec.ts
-```
-
-## Testing Stack
-
-| Tool | Usage |
-|------|-------|
-| **Vitest** | Test runner (faster than Jest) |
-| **Supertest** | HTTP API testing |
-| **MSW** | Mock external APIs |
-| **Faker.js** | Fake data generation |
-| **Testcontainers** | Containers for integration |
-| **k6** | Load testing |
-
-## Project Structure
-
-```
-typescript-testing-showcase/
-├── src/
-│   ├── services/
-│   │   ├── user.service.ts
-│   │   ├── order.service.ts
-│   │   └── payment.service.ts
-│   ├── repositories/
-│   │   └── user.repository.ts
-│   ├── controllers/
-│   │   └── user.controller.ts
-│   ├── utils/
-│   │   ├── validators.ts
-│   │   └── formatters.ts
-│   ├── types/
-│   │   └── index.ts
-│   └── app.ts
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── e2e/
-│   ├── performance/
-│   ├── fixtures/              # Test data
-│   ├── mocks/                 # Reusable mocks
-│   ├── factories/             # Factories to create objects
-│   └── setup.ts               # Global setup
-├── vitest.config.ts
-├── package.json
-└── tsconfig.json
-```
-
-## Running Tests
-
-```bash
-# Install dependencies
+~~~sh
 npm install
+npx vitest run tests/unit/services/order.service.spec.ts
+npx vitest run
+npx vitest run --coverage
+~~~
 
-# Run all tests
-npm test
+The [Vitest configuration](vitest.config.ts) loads [shared setup](tests/setup.ts) and discovers spec files under tests. Use the default configuration for the unit tests. The separate unit, integration and end-to-end config files referenced by package scripts are absent, as is the k6 performance script.
 
-# Unit tests only
-npm run test:unit
+## Reading coverage
 
-# Integration tests (requires Docker)
-npm run test:integration
+The configured thresholds are **80%** for statements, functions and lines, and **75%** for branches. Run coverage locally to see measured values for your checkout. Coverage alone cannot tell you whether an invalid order transition was rejected for the right reason.
 
-# E2E tests
-npm run test:e2e
+## Testing patterns illustrated
 
-# With coverage
-npm run test:coverage
-
-# Watch mode (great for development)
-npm run test:watch
-
-# Performance tests
-npm run test:perf
-```
-
-## Testing Patterns Demonstrated
+The following snippets are teaching examples. The linked specs above are the source of truth for runnable cases.
 
 ### AAA Pattern (Arrange-Act-Assert)
 
@@ -363,15 +266,6 @@ describe('Auth E2E', () => {
   });
 });
 ```
-
-## Quality Metrics
-
-| Metric | Target | Current |
-|--------|--------|---------|
-| Coverage | >80% | 87.5% |
-| Tests passing | 100% | ✅ |
-| Execution time | <30s | ~15s |
-| Flaky tests | 0 | ✅ |
 
 ## Learnings
 
